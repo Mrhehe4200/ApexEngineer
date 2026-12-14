@@ -912,22 +912,38 @@ public partial class MainWindow : Window
             var manifest = await response.Content.ReadFromJsonAsync<UpdateManifest>();
             if (manifest is null || string.IsNullOrWhiteSpace(manifest.Version) || !Version.TryParse(manifest.Version.TrimStart('v', 'V'), out var latest) || !Version.TryParse(CurrentVersion, out var current))
                 throw new InvalidDataException("The release manifest is missing a valid version.");
-            if (latest <= current)
-            {
-                UpdateStatusText.Text = $"You’re up to date · v{CurrentVersion}";
-                return;
-            }
             if (string.IsNullOrWhiteSpace(manifest.DownloadUrl) || !Uri.TryCreate(manifest.DownloadUrl, UriKind.Absolute, out var downloadUri) || downloadUri.Scheme != Uri.UriSchemeHttps ||
                 string.IsNullOrWhiteSpace(manifest.Sha256) || manifest.Sha256.Length != 64 || !manifest.Sha256.All(Uri.IsHexDigit))
             {
                 throw new InvalidDataException("The update needs an HTTPS download URL and a 64-character SHA-256 hash.");
             }
 
+            if (latest < current)
+            {
+                UpdateStatusText.Text = $"You’re up to date · v{CurrentVersion}";
+                return;
+            }
+            if (latest == current)
+            {
+                var runningExecutable = Environment.ProcessPath;
+                if (!string.IsNullOrWhiteSpace(runningExecutable) && File.Exists(runningExecutable))
+                {
+                    await using var installedStream = File.OpenRead(runningExecutable);
+                    var installedHash = Convert.ToHexString(await SHA256.HashDataAsync(installedStream));
+                    if (CryptographicOperations.FixedTimeEquals(Convert.FromHexString(installedHash), Convert.FromHexString(manifest.Sha256)))
+                    {
+                        UpdateStatusText.Text = $"You’re up to date · v{CurrentVersion}";
+                        return;
+                    }
+                }
+            }
+
             _availableUpdate = manifest;
             InstallUpdateButton.IsEnabled = true;
-            UpdateStatusText.Text = $"Update v{manifest.Version.TrimStart('v', 'V')} is ready. {manifest.ReleaseNotes}";
+            var updateLabel = latest == current ? $"Refresh for v{CurrentVersion}" : $"Update v{manifest.Version.TrimStart('v', 'V')}";
+            UpdateStatusText.Text = $"{updateLabel} is ready. {manifest.ReleaseNotes}";
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException or System.Text.Json.JsonException)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException or IOException or UnauthorizedAccessException or FormatException or System.Text.Json.JsonException)
         {
             UpdateStatusText.Text = "Update check failed: " + ex.Message;
         }
