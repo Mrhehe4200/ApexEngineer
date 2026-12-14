@@ -1,4 +1,4 @@
-# Apex Engineer v0.3.2
+# Apex Engineer v0.3.3
 
 A Windows x64 sim-racing telemetry and setup app.
 
@@ -15,7 +15,7 @@ Download the executable and run it. You do not need to open or compile the sourc
 - Track map projected from the loaded AC layout's `ai/fast_lane.ai`, with the live marker placed from AC world coordinates.
 - Setup import from AC setup INI files and export to an AC setup folder.
 - Setup coaching with local Ollama or an OpenAI-compatible online model.
-- Public GitHub updater with SHA-256 verification. No GitHub token required.
+- Public GitHub updater with SHA-256 verification. No GitHub token required. Main panels use consistent theme-aware borders.
 
 ## Scope
 
