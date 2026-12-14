@@ -1,6 +1,6 @@
 # Apex Engineer v0.3.3
 
-A Windows x64 sim-racing telemetry and setup app.
+A Windows x64 sim-racing telemetry and setup app for assetto corsa, and more to come.
 
 ## Download
 
