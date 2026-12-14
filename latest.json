@@ -1,1 +1,6 @@
-{"version":"0.3.3","downloadUrl":"https://github.com/Mrhehe4200/ApexEngineer/releases/download/v0.3.3/ApexEngineer.exe","sha256":"D96474552AC84BE1CB0F5545E0F64103C9A7CF27B5997E98BD6B7FBF9A9E5FA7","releaseNotes":"Reduced window inset and spacing so panels sit closer to the edges."}
+{
+  "version": "0.3.3",
+  "downloadUrl": "https://github.com/Mrhehe4200/ApexEngineer/releases/download/v0.3.3/ApexEngineer.exe",
+  "sha256": "76267065DA21F69080957B5AFD92177C58FE9A5D7675A8D9EEE4E61ABF2071A6",
+  "releaseNotes": "Reduced the app content inset to about 8 px and tightened spacing. Version remains v0.3.3."
+}
