@@ -19,8 +19,8 @@ namespace ApexEngineer;
 
 public partial class MainWindow : Window
 {
-    private const string CurrentVersion = "0.3.1";
-    private const string GitHubManifestUrl = "https://api.github.com/repos/Mrhehe4200/ApexEngineer/contents/latest.json";
+    private const string CurrentVersion = "0.3.2";
+    private const string GitHubManifestUrl = "https://raw.githubusercontent.com/Mrhehe4200/ApexEngineer/main/latest.json";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(25) };
     private static readonly Dictionary<string, string[]> Themes = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -68,15 +68,9 @@ public partial class MainWindow : Window
         SetupCategoryList.SelectedIndex = 0;
         BuildSetupCategory();
         VersionText.Text = $"v{CurrentVersion}";
-        if (string.IsNullOrWhiteSpace(_settings.UpdateManifestUrl) || _settings.UpdateManifestUrl.Equals("https://raw.githubusercontent.com/Mrhehe4200/ApexEngineer/main/latest.json", StringComparison.OrdinalIgnoreCase))
+        if (string.IsNullOrWhiteSpace(_settings.UpdateManifestUrl) || _settings.UpdateManifestUrl.Contains("api.github.com/repos/Mrhehe4200/ApexEngineer/contents/latest.json", StringComparison.OrdinalIgnoreCase))
             _settings.UpdateManifestUrl = GitHubManifestUrl;
         UpdateManifestBox.Text = _settings.UpdateManifestUrl;
-        try { UpdateGitHubTokenBox.Password = UserSecretProtector.Unprotect(_settings.UpdateGitHubTokenProtected); }
-        catch (Exception ex) when (ex is Win32Exception or FormatException or CryptographicException)
-        {
-            _settings.UpdateGitHubTokenProtected = "";
-            UpdateStatusText.Text = "The saved GitHub token could not be unlocked on this Windows account. Enter it again.";
-        }
         CoachEndpointBox.Text = _settings.CoachEndpoint;
         CoachModelIdBox.Text = _settings.CoachModel;
         CoachModelPicker.SelectionChanged += CoachModelPicker_SelectionChanged;
@@ -902,12 +896,6 @@ public partial class MainWindow : Window
             UpdateStatusText.Text = "Enter a valid HTTPS URL for your latest.json manifest.";
             return;
         }
-        if (manifestUri.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(UpdateGitHubTokenBox.Password))
-        {
-            UpdateStatusText.Text = "This private feed needs a fine-grained GitHub token with read-only Contents access. Save it above.";
-            return;
-        }
-
         CheckUpdateButton.IsEnabled = false;
         UpdateStatusText.Text = "Checking release feed…";
         try
@@ -917,7 +905,7 @@ public partial class MainWindow : Window
             using var response = await Http.SendAsync(request);
             if (!response.IsSuccessStatusCode && response.StatusCode is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.NotFound)
             {
-                UpdateStatusText.Text = "GitHub denied access. Check the saved token and its read-only Contents permission for this repository.";
+                UpdateStatusText.Text = "GitHub denied access. Check that the repository and release feed are public.";
                 return;
             }
             response.EnsureSuccessStatusCode();
@@ -997,20 +985,7 @@ public partial class MainWindow : Window
     {
         if (!string.Equals(request.RequestUri?.Host, "api.github.com", StringComparison.OrdinalIgnoreCase)) return;
         request.Headers.UserAgent.ParseAdd($"ApexEngineer/{CurrentVersion}");
-        var token = UpdateGitHubTokenBox.Password.Trim();
-        if (token.Length > 0)
-            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
         request.Headers.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue(accept));
-    }
-
-    private void SaveUpdateGitHubToken_Click(object sender, RoutedEventArgs e)
-    {
-        var token = UpdateGitHubTokenBox.Password.Trim();
-        _settings.UpdateGitHubTokenProtected = token.Length == 0 ? "" : UserSecretProtector.Protect(token);
-        SaveSettings();
-        UpdateStatusText.Text = token.Length == 0
-            ? "No private-repository token is saved."
-            : "Private repository access saved encrypted for this Windows account.";
     }
 
     private static void StartVerifiedUpdater(string target, string package)
