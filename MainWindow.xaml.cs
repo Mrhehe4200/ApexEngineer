@@ -19,7 +19,7 @@ namespace ApexEngineer;
 
 public partial class MainWindow : Window
 {
-    private const string CurrentVersion = "0.3.2";
+    private const string CurrentVersion = "0.3.3";
     private const string GitHubManifestUrl = "https://raw.githubusercontent.com/Mrhehe4200/ApexEngineer/main/latest.json";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(25) };
     private static readonly Dictionary<string, string[]> Themes = new(StringComparer.OrdinalIgnoreCase)
